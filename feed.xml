@@ -6,6 +6,13 @@
   <atom:link href="https://rupel.xyz/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Essays and notes by Christoph Rippel.</description>
   <item>
+    <title>Every digital item is exclusive, every sale is special</title>
+    <link>https://rupel.xyz/writing/every-sale-is-special</link>
+    <guid>https://rupel.xyz/writing/every-sale-is-special</guid>
+    <pubDate>Sun, 29 Nov 2026 12:00:00 GMT</pubDate>
+    <description>… and when everyone's super, no one will be.</description>
+  </item>
+  <item>
     <title>Slop wasn't a thing before AI</title>
     <link>https://rupel.xyz/writing/slop-before-ai</link>
     <guid>https://rupel.xyz/writing/slop-before-ai</guid>

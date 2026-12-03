@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy · Christoph Rippel</title>
+<meta name="description" content="What rupel.xyz processes when you visit: Cloudflare hosting and statistics, one game cookie, nothing else.">
+<meta name="author" content="Christoph Rippel">
+<link rel="canonical" href="https://rupel.xyz/privacy">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/blog.css">
+</head>
+<body>
+<div class="page post">
+  <nav class="topnav"><a href="/">&larr; rupel.xyz</a><a href="/writing/">writing</a><a href="/music/">music</a></nav>
+  <article>
+    <header class="post-head">
+      <h1>Privacy</h1>
+      <div class="post-meta">Updated <time datetime="2026-12-03">Dec 3, 2026</time></div>
+    </header>
+    <div class="prose">
+<p>This is a personal website. No ads, no tracking across sites, nothing for sale. A few things still get processed when you visit, and this page lists all of them.</p>
+
+<h2>Who's responsible</h2>
+<p>Christoph Rippel, Vienna, Austria. Email: <a href="mailto:christoph@rippel.cc">christoph@rippel.cc</a>.</p>
+
+<h2>Hosting and protection: Cloudflare</h2>
+<p>The site runs on Cloudflare. To deliver a page, Cloudflare receives what every browser sends with every request: your IP address, the address of the page, the time, your browser's user-agent string and the page you came from. Cloudflare also uses this to keep out attacks and automated traffic. To tell people from bots, it may run a short script in your browser and set two cookies: <code>__cf_bm</code>, which expires after 30 minutes of inactivity, and <code>cf_clearance</code>, which records that you passed a check.</p>
+<p>The legal basis is my legitimate interest in a site that loads and stays up (Art. 6(1)(f) GDPR). Cloudflare processes this data on my behalf under its data processing agreement. Cloudflare is a US company and states that it is certified under the EU-U.S. Data Privacy Framework, which covers the transfer. Details: <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
+
+<h2>Visitor statistics: Cloudflare Web Analytics</h2>
+<p>I'd like to know which pages get read. For that, each page loads a small script from Cloudflare (<code>static.cloudflareinsights.com</code>). It reports the page address without anything after a "?", the page you came from, your country, device type, browser and operating system, and how fast the page loaded. According to Cloudflare, it sets no cookies, uses no local storage and doesn't fingerprint you. Cloudflare keeps the full data for 7 days, then thins it to a sample of about 10%. I see totals, never individual visitors.</p>
+<p>The legal basis is my legitimate interest in knowing what people read (Art. 6(1)(f) GDPR). If you block the script, the site works exactly the same.</p>
+
+<h2>Guess the Skin</h2>
+<p>The CS2 skin quiz at <a href="/guesstheskin/">/guesstheskin/</a> remembers your progress in one cookie, <code>guesstheskin_progress</code>, set with your first guess and sent only to the game's own pages. It holds which skins you've guessed and how many tries you needed, signed so it can't be faked, and lasts a year. Your progress stays in your browser, not on the server. The game's server keeps short-lived technical logs of guesses to find errors. Delete the cookie and the game starts fresh. Earlier versions also set a random <code>player_id</code> and a site-wide <code>skin_progress</code>; the game deletes both the next time you play.</p>
+
+<h2>Music tools</h2>
+<p><a href="/music/modes/">Mode Lab</a> and <a href="/music/songmap/">Song Map</a> save your settings in your browser's local storage, so they're still there next time. Audio files you open in Song Map are processed in your browser and never uploaded. None of this reaches me.</p>
+
+<h2>What's not here</h2>
+<p>Fonts and images come from this site, not from Google or anyone else. No ads, no social media buttons, no embedded videos. Links to GitHub, LinkedIn or Malt take you to those sites, and their privacy rules apply there.</p>
+
+<h2>Email</h2>
+<p>If you write to me, I use your address and message to reply, and keep them as long as the conversation needs it.</p>
+
+<h2>Your rights</h2>
+<p>You can ask me for access to your data, its correction or deletion, a restriction of its processing, or a copy in a portable format, and you can object to the processing. Mostly I hold nothing that identifies you: the statistics are totals, and I don't use IP addresses to find out who someone is. Write to the email above. You can also complain to the Austrian data protection authority: Österreichische Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at/">dsb.gv.at</a>.</p>
+    </div>
+  </article>
+</div>
+</body>
+</html>

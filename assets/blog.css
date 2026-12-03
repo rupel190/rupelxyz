@@ -102,7 +102,7 @@ body::before {
 
 .prose .footnotes { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 3em; padding-top: 1em; }
 
-.post-foot { margin-top: 64px; font-family: 'DM Mono', monospace; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.post-foot { display: flex; justify-content: space-between; margin-top: 64px; font-family: 'DM Mono', monospace; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; }
 .post-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
 .post-foot a:hover { color: var(--warm); }
 

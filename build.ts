@@ -253,7 +253,7 @@ const postPage = (p: Post) => {
 ${p.html}
     </div>
   </article>
-  <footer class="post-foot"><a href="/writing/">&larr; all writing</a></footer>
+  <footer class="post-foot"><a href="/writing/">&larr; all writing</a><a href="/privacy">privacy</a></footer>
 </div>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 </body>
@@ -284,6 +284,7 @@ const indexPage = () => {
   <ul class="entries">
 ${items}
   </ul>
+  <footer class="post-foot"><a href="/privacy">privacy</a></footer>
 </div>
 </body>
 </html>
