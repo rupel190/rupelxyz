@@ -323,8 +323,8 @@ ${items}
 //
 // Hand-written project pages (singify/index.html etc.) aren't generated from content/, so they'd
 // be invisible to the sitemap otherwise. List them here; `lastmod` is the last commit that touched
-// the file, so it stays honest without anyone having to remember to bump a date. (Not the mtime:
-// Cloudflare's fresh checkout gives every file the build's date.)
+// the file where git knows it, and no date where it doesn't, so it stays honest without anyone
+// having to remember to bump one. (Not the mtime: a fresh checkout gives every file the build's date.)
 const PROJECT_PAGES = ["cstheskin"];
 
 // Pages served under rupel.xyz paths by their own Cloudflare workers: the game (cstheskin
@@ -380,12 +380,15 @@ ${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ""}    <changefreq>${u.c
 // Cloudflare runs this build on every deploy, so the live date moves with the site. Outside a git
 // checkout it falls back to the newest post. Rewrites one marked element in index.html in place;
 // a missing marker throws rather than skipping.
-// With a path, the last commit that touched that file; empty in a shallow clone that lacks it.
+// With a path, the last commit that touched that file. Cloudflare's checkout is shallow: it starts
+// at the commit being built, which then looks like it added every file, so there a per-file date
+// would just be that commit's date. It's left out instead.
 const lastCommitDate = (path?: string): string | undefined => {
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
   try {
-    return execFileSync("git", ["log", "-1", "--format=%cs", ...(path ? ["--", path] : [])], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] })
-      .toString()
-      .trim() || undefined;
+    if (path && git("rev-parse", "--is-shallow-repository") === "true") return undefined;
+    return git("log", "-1", "--format=%cs", ...(path ? ["--", path] : [])) || undefined;
   } catch {
     return undefined;
   }
