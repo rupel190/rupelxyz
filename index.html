@@ -25,6 +25,7 @@
   "name": "Christoph Rippel",
   "jobTitle": "Freelance Software Engineer & CTO",
   "url": "https://rupel.xyz",
+  "worksFor": { "@type": "Organization", "name": "re:customize", "url": "https://recustomize.io/" },
   "email": "christoph@rippel.cc",
   "address": {
     "@type": "PostalAddress",
@@ -294,14 +295,16 @@
     line-height: 1.3;
   }
 
-  .portfolio-caption .title a {
+  .portfolio-caption .title a,
+  .timeline-content .org a {
     color: inherit;
     text-decoration: none;
     border-bottom: 1px solid rgba(201, 168, 76, 0.55);
     transition: color 0.2s ease, border-color 0.2s ease;
   }
 
-  .portfolio-caption .title a:hover {
+  .portfolio-caption .title a:hover,
+  .timeline-content .org a:hover {
     color: var(--gold);
     border-color: var(--gold);
   }
@@ -492,7 +495,7 @@
         <img src="assets/re-customize-stitch-outs.webp" alt="re:customize — 21 designs, each tile split in half: the source artwork on the left, the pipeline's rendered embroidery stitch-out on cotton on the right" loading="lazy" decoding="async" width="3004" height="1292">
         <div class="portfolio-caption">
           <span class="cat">Software / Design-Tech</span>
-          <h4 class="title">re:customize — Artwork to Embroidery</h4>
+          <h4 class="title"><a href="https://recustomize.io/" target="_blank" rel="noopener">re:customize — Artwork to Embroidery</a></h4>
           <span class="desc">Highly competitive pipeline that turns artwork into embroidery stitches. Because it vectorizes along the way, it's also optimized for other downstream uses like laser cutting. 2025–2026.</span>
         </div>
       </div>
@@ -755,7 +758,7 @@
         <div class="timeline-year">2026 –</div>
         <div class="timeline-content">
           <strong>Chief Technology Officer</strong>
-          <div class="org">re:customize · Vienna</div>
+          <div class="org"><a href="https://recustomize.io/" target="_blank" rel="noopener">re:customize</a> · Vienna</div>
           <span class="timeline-tag tag-work">Work</span>
           <span class="timeline-tag tag-project">Project</span>
         </div>
