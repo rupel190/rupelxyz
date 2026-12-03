@@ -322,15 +322,17 @@ ${items}
 // Generate it here so it always covers home + the writing index + every published post.
 //
 // Hand-written project pages (singify/index.html etc.) aren't generated from content/, so they'd
-// be invisible to the sitemap otherwise. List them here; `lastmod` comes from the file's mtime so
-// it stays honest without anyone having to remember to bump a date.
+// be invisible to the sitemap otherwise. List them here; `lastmod` is the last commit that touched
+// the file, so it stays honest without anyone having to remember to bump a date. (Not the mtime:
+// Cloudflare's fresh checkout gives every file the build's date.)
 const PROJECT_PAGES = ["cstheskin"];
 
 // Pages served under rupel.xyz paths by their own Cloudflare workers: the game (cstheskin
 // repo) and everything under /music/ (music repo). No file exists here for them, but they're
 // rupel.xyz URLs, so this sitemap is the only one that can list them — a sitemap under a
 // subpath isn't fetched, and neither is a robots.txt. Both live at the root; see robots.txt
-// for the matching /api/ disallow.
+// for the matching /api/ disallow. They get no `lastmod`: their changes happen in other repos,
+// and a date that moves with every build of this one teaches Google to ignore lastmod everywhere.
 const APP_PAGES = [
   "guesstheskin/",
   "music/",
@@ -349,13 +351,14 @@ const sitemap = () => {
       console.warn(`! Sitemap: PROJECT_PAGES lists "${slug}" but ${file} is missing — skipping.`);
       return [];
     }
-    return [{ loc: `${SITE}/${slug}/`, lastmod: statSync(file).mtime.toISOString().slice(0, 10), changefreq: "monthly", priority: "0.8" }];
+    return [{ loc: `${SITE}/${slug}/`, lastmod: lastCommitDate(join(slug, "index.html")), changefreq: "monthly", priority: "0.8" }];
   });
-  const urls = [
-    { loc: `${SITE}/`, lastmod: today, changefreq: "weekly", priority: "1.0" },
+  // The homepage changes with every commit: its masthead shows the date of the one being built.
+  const urls: { loc: string; lastmod?: string; changefreq: string; priority: string }[] = [
+    { loc: `${SITE}/`, lastmod: lastCommitDate() ?? newest, changefreq: "weekly", priority: "1.0" },
     { loc: `${SITE}/writing/`, lastmod: newest, changefreq: "weekly", priority: "0.8" },
     ...projects,
-    ...APP_PAGES.map((path) => ({ loc: `${SITE}/${path}`, lastmod: today, changefreq: "monthly", priority: "0.8" })),
+    ...APP_PAGES.map((path) => ({ loc: `${SITE}/${path}`, changefreq: "monthly", priority: "0.8" })),
     ...posts.map((p) => ({ loc: `${SITE}/writing/${p.slug}`, lastmod: p.date || today, changefreq: "monthly", priority: "0.6" })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -363,8 +366,7 @@ const sitemap = () => {
 ${urls
   .map((u) => `  <url>
     <loc>${u.loc}</loc>
-    <lastmod>${u.lastmod}</lastmod>
-    <changefreq>${u.changefreq}</changefreq>
+${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ""}    <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`)
   .join("\n")}
@@ -378,9 +380,10 @@ ${urls
 // Cloudflare runs this build on every deploy, so the live date moves with the site. Outside a git
 // checkout it falls back to the newest post. Rewrites one marked element in index.html in place;
 // a missing marker throws rather than skipping.
-const lastCommitDate = (): string | undefined => {
+// With a path, the last commit that touched that file; empty in a shallow clone that lacks it.
+const lastCommitDate = (path?: string): string | undefined => {
   try {
-    return execFileSync("git", ["log", "-1", "--format=%cs"], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] })
+    return execFileSync("git", ["log", "-1", "--format=%cs", ...(path ? ["--", path] : [])], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] })
       .toString()
       .trim() || undefined;
   } catch {
