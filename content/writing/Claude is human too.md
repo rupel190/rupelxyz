@@ -35,6 +35,8 @@ But does it work?
 
 You need interaction tests. Yes, *interaction tests*. How Claude will interact with the context and documentation structure you gave it.
 
+I turned that into a skill that runs them: [claude-interaction-tests](https://github.com/rupel190/claude-interaction-tests).
+
 The claims of not trusting code shifted to not trusting agents. Therefore, we should talk about tests. Test-driven-development is back. Just not how you expected.
 
 
