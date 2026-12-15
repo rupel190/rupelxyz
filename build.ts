@@ -96,7 +96,8 @@ const fmtMonthYear = (d: string) => {
   return y ? `${MONTHS_FULL[(m || 1) - 1]} ${y}` : d;
 };
 
-type Post = { slug: string; title: string; date: string; description: string; tags: string[]; rating: number | null; html: string };
+type Embed = { served: string; name: string; alt: string };
+type Post = { slug: string; title: string; date: string; description: string; tags: string[]; rating: number | null; html: string; image: Embed | null };
 
 // --- load + sort ---
 if (!existsSync(SRC)) {
@@ -165,6 +166,7 @@ const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 const RECODE = /\.(png|jpe?g|webp|avif)$/i;
 const MEDIA_WIDTH = 1248; // twice the post column (680px minus its padding), for high-density screens
 const media = new Map<string, string>(); // served name → attachment
+const firstImage = new Map<string, Embed>(); // post file → its first photo, which becomes the link preview
 const resolveEmbeds = (text: string, file: string) =>
   text.replace(/!\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, target, label) => {
     const name = basename(String(target).trim());
@@ -181,22 +183,34 @@ const resolveEmbeds = (text: string, file: string) =>
     const width = /^\d+(x\d+)?$/.test(parts.at(-1) ?? "") ? parts.pop()!.split("x")[0] : "";
     const shown = parts.join("|");
     const alt = shown === name ? "" : shown;
+    if (RECODE.test(name) && !firstImage.has(file)) firstImage.set(file, { served, name, alt });
     return `<img src="/writing/media/${encodeURI(served)}" alt="${esc(alt)}"${width ? ` width="${width}"` : ""} loading="lazy">`;
   });
 
-const posts: Post[] = loaded.map((p) => ({
-  slug: p.slug,
-  title: String(p.data.title || p.slug),
-  date: postDate(p.data),
-  description: String(p.data.description || ""),
-  tags: Array.isArray(p.data.tags) ? p.data.tags.map(String) : [],
-  rating: p.data.rating != null && p.data.rating !== "" ? Number(p.data.rating) : null,
-  html: md.render(resolveWikilinks(resolveEmbeds(p.content, p.file))),
-}));
+const posts: Post[] = loaded.map((p) => {
+  const html = md.render(resolveWikilinks(resolveEmbeds(p.content, p.file))); // fills firstImage
+  return {
+    slug: p.slug,
+    title: String(p.data.title || p.slug),
+    date: postDate(p.data),
+    description: String(p.data.description || ""),
+    tags: Array.isArray(p.data.tags) ? p.data.tags.map(String) : [],
+    rating: p.data.rating != null && p.data.rating !== "" ? Number(p.data.rating) : null,
+    html,
+    image: firstImage.get(p.file) ?? null,
+  };
+});
 
 // --- shared <head> ---
 const FONTS = `<link rel="stylesheet" href="/assets/fonts.css">`;
-const head = (o: { title: string; desc: string; url: string; type?: string; published?: string }) => `<!DOCTYPE html>
+// The link-preview image: a post's own photo when it has one (see "link-preview images" below),
+// else the site card. Its size goes in the tags so a platform can lay out the card before fetching it.
+type OgImage = { url: string; width: number; height: number; alt: string };
+const SITE_CARD: OgImage = { url: `${SITE}/og-image.png?v=3`, width: 2400, height: 1260, alt: "" };
+const head = (o: { title: string; desc: string; url: string; type?: string; published?: string; image?: OgImage }) => {
+  const img = o.image ?? SITE_CARD;
+  const alt = img.alt ? `\n<meta property="og:image:alt" content="${esc(img.alt)}">` : "";
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -209,15 +223,18 @@ const head = (o: { title: string; desc: string; url: string; type?: string; publ
 <meta property="og:description" content="${esc(o.desc)}">
 <meta property="og:type" content="${o.type || "website"}">
 <meta property="og:url" content="${o.url}">
-<meta property="og:image" content="${SITE}/og-image.png?v=3">
+<meta property="og:image" content="${img.url}">
+<meta property="og:image:width" content="${img.width}">
+<meta property="og:image:height" content="${img.height}">${alt}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(o.title)}">
 <meta name="twitter:description" content="${esc(o.desc)}">
-<meta name="twitter:image" content="${SITE}/og-image.png?v=3">
+<meta name="twitter:image" content="${img.url}">${alt.replace('property="og:image:alt"', 'name="twitter:image:alt"')}
 ${o.published ? `<meta property="article:published_time" content="${o.published}">\n` : ""}<link rel="alternate" type="application/rss+xml" title="${AUTHOR} — Writing" href="${SITE}/feed.xml">
 ${FONTS}
 <link rel="stylesheet" href="/assets/blog.css">
 </head>`;
+};
 
 // --- site nav ---
 // The same nav on every inner page of rupel.xyz, in this order. The rupelxyz-music repo builds
@@ -229,6 +246,7 @@ const nav = (writing?: "page" | "true") =>
 // --- post page ---
 const postPage = (p: Post) => {
   const url = `${SITE}/writing/${p.slug}`;
+  const image = p.image ? ogImages.get(p.image.served) : undefined;
   const tags = p.tags.length ? `<span class="tags">${p.tags.map((t) => "#" + esc(t)).join(" ")}</span>` : "";
   const rating = p.rating && RATINGS[p.rating] ? `<span class="rating">${p.rating}/7 &middot; ${RATINGS[p.rating]}</span>` : "";
   const jsonld = {
@@ -239,8 +257,9 @@ const postPage = (p: Post) => {
     author: { "@type": "Person", name: AUTHOR, url: SITE },
     description: p.description,
     mainEntityOfPage: url,
+    ...(image && { image: image.url }),
   };
-  return `${head({ title: `${p.title} · ${AUTHOR}`, desc: p.description || p.title, url, type: "article", published: p.date })}
+  return `${head({ title: `${p.title} · ${AUTHOR}`, desc: p.description || p.title, url, type: "article", published: p.date, image })}
 <body>
 <div class="page post">
   ${nav("true")}
@@ -417,7 +436,6 @@ const stampHomepage = () => {
 // --- write everything ---
 rmSync(OUT, { recursive: true, force: true }); // clear stale pages so deleted posts don't linger
 mkdirSync(OUT, { recursive: true });
-for (const p of posts) writeFileSync(join(OUT, `${p.slug}.html`), postPage(p));
 if (media.size) mkdirSync(join(OUT, "media"));
 for (const [served, name] of media) {
   const from = join(SRC, name);
@@ -431,6 +449,29 @@ for (const [served, name] of media) {
   writeFileSync(to, await image.resize(Math.min(width, MEDIA_WIDTH)).webp({ quality: 82 }).buffer());
   console.log(`${name} → ${served}: ${Math.round(statSync(from).size / 1024)} → ${Math.round(statSync(to).size / 1024)} KB`);
 }
+
+// --- link-preview images ---
+// A post's first photo becomes its og:image, so a shared link shows the post instead of the site
+// card; a post without one keeps the card. JPEG, because not every platform renders a WebP
+// preview. 1200 px wide at quality 70 kept the busiest image so far (a 4000 px collage) at
+// ~280 KB, under the ~300 KB above which WhatsApp is widely reported to drop the preview.
+// Bun.Image can't crop, so the photo keeps its shape and each platform crops it to its own card.
+// Named after the photo, not the post, so a new photo gets a new URL past every preview cache.
+const OG_WIDTH = 1200;
+const ogImages = new Map<string, OgImage>(); // served name → its preview image
+for (const { image: embed } of posts) {
+  if (!embed || ogImages.has(embed.served)) continue;
+  const file = embed.served.replace(/\.webp$/, ".jpg");
+  const image = new Bun.Image(join(SRC, embed.name));
+  const { width, height } = await image.metadata();
+  const w = Math.min(width, OG_WIDTH);
+  mkdirSync(join(OUT, "media", "og"), { recursive: true });
+  writeFileSync(join(OUT, "media", "og", file), await image.resize(w).jpeg({ quality: 70 }).buffer());
+  ogImages.set(embed.served, { url: `${SITE}/writing/media/og/${encodeURI(file)}`, width: w, height: Math.round((height * w) / width), alt: embed.alt });
+  console.log(`link preview → og/${file}: ${Math.round(statSync(join(OUT, "media", "og", file)).size / 1024)} KB`);
+}
+
+for (const p of posts) writeFileSync(join(OUT, `${p.slug}.html`), postPage(p));
 writeFileSync(join(OUT, "index.html"), indexPage());
 writeFileSync(join(ROOT, "feed.xml"), feed());
 writeFileSync(join(ROOT, "sitemap.xml"), sitemap());
