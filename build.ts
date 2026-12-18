@@ -206,7 +206,7 @@ const FONTS = `<link rel="stylesheet" href="/assets/fonts.css">`;
 // The link-preview image: a post's own photo when it has one (see "link-preview images" below),
 // else the site card. Its size goes in the tags so a platform can lay out the card before fetching it.
 type OgImage = { url: string; width: number; height: number; alt: string };
-const SITE_CARD: OgImage = { url: `${SITE}/og-image.png?v=3`, width: 2400, height: 1260, alt: "" };
+const SITE_CARD: OgImage = { url: `${SITE}/og-image.png?v=4`, width: 2400, height: 1260, alt: "" };
 const head = (o: { title: string; desc: string; url: string; type?: string; published?: string; image?: OgImage }) => {
   const img = o.image ?? SITE_CARD;
   const alt = img.alt ? `\n<meta property="og:image:alt" content="${esc(img.alt)}">` : "";
