@@ -1,0 +1,20 @@
+rupel.xyz, github.com/rupel190/rupelxyz
+commit 7d0506f172cb327a8cc1351b4cbbb50312325138
+
+0c15a714fad7493139a4a593ab944420abd9b8a96085ff9bcf532bddc91d3032  content/writing/Building with AI.md
+6a07a1ccc1d9e9f906ef7a71a12a0bc0531924ffada22e68dc44adb46f9c32be  content/writing/Claude is human too.md
+24292a8a0d6a4838c1c9b8f5cf33e3aaa51ca103c82e25261e9d1895f021a39a  content/writing/Disco Elysium Review.md
+2156c81ad9d196303a00fd8a6aec9a458e9eb4257a4a4eb74b4a58fad9f9519d  content/writing/Expert in a dying field.md
+066e1628b744fa19e866a98786a88be77344119aa728a866368c532dede0f270  content/writing/Maschine and AI redefining average beyond software.md
+6356177a00e48a09771443ed545bdfea76f98cce0e34436bd7cfca549cc61500  content/writing/Patience and prowess in teaching.md
+9a6a639265ae2d72f2473bd30c7e4f9da4431b294d9b46a3325472ec48e3cb94  content/writing/Personal Website.md
+639aaee19ef8f47f08e02493ca5cf735519c050b22d4f50c71945ec78ba9b47b  content/writing/Sales are too complicated to be worth it.md
+8230299f43d780ec1eea9b976908cf87ded02c11888d851b387613237d2e8bc3  content/writing/Slop wasn't a thing before AI.md
+8b91d41ddffb3a06fe89cd8625ecac462bc85940216550ef539f089f22b94967  content/writing/The AI bubble was always going to have burst..md
+1979ba7a93aff7e84095fd5e08dd8f8211356a389692d15780fda89d9d7eb7a5  content/writing/byd-tang-2018.jpg
+ecca447bffcb1c147ba9e584d0a60301f14e7ce8c659d6db84b7e07abfa8c550  content/writing/byd-tang-ev.png
+bfd0fc01b46d66f0ca6cf3b6d0bc606a6ad4e2d1fdcb203da24650a7bc5639e2  content/writing/citroen-2cv-electric-concept.png
+7bd78be39fd0a94f7e7cfe19d0b1cc4b697422b7958c7d8e0fbc8770dd0e3973  content/writing/design-eras-memphis-y2k-frutiger-aero-flat.png
+25aa868223f03c670842e89f3eb933317a5626288dfe07c7a433a4abe16e91ce  content/writing/native-instruments-maschine-plus.jpg
+f1a3319f62f0b5803ec063503e307f5f551804956853f8e7c8f696dfcbe3d0e7  content/writing/renault-5-turbo-3e-iaa-2025.jpg
+d83cde9a1b98b46bb9a47834f3f5d91d21b81eb1aaa073167165090fc5bb5cce  content/writing/renault-5-turbo-3e.png
