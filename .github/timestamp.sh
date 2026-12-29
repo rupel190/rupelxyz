@@ -13,15 +13,28 @@
 # `proofs` branch (checked out at $PROOFS), never on main: committing them there would re-trigger
 # this workflow and clutter the history Enveloppe writes to.
 #
+#   timestamp.sh checkout  check out the proofs branch at $PROOFS (created on the first run)
 #   timestamp.sh stamp     stamp HEAD (freetsa + OpenTimestamps), skipped if already stamped
 #   timestamp.sh upgrade   complete pending OpenTimestamps proofs (final once Bitcoin confirms, ~hours)
-#   timestamp.sh wayback   ask the Wayback Machine to save the posts changed since $BEFORE
-#                          ($BEFORE empty or unknown → every post: the first run backfills)
+#   timestamp.sh wayback   ask the Wayback Machine to save the posts changed since the last
+#                          fully archived commit ($PROOFS/wayback-last-commit); none yet, or
+#                          ALL=1 → every post, so the first run backfills
+#   timestamp.sh push MSG  commit whatever changed in $PROOFS and push it to the proofs branch
 set -euo pipefail
 
 PROOFS=${PROOFS:-proofs}
 SITE=https://rupel.xyz
 FREETSA=https://freetsa.org
+
+checkout() {
+  # The proofs branch, as a second working tree at $PROOFS; created empty on the very first run.
+  if git ls-remote --exit-code --heads origin proofs >/dev/null; then
+    git fetch -q origin proofs:proofs
+    git worktree add -q "$PROOFS" proofs
+  else
+    git worktree add -q --orphan -b proofs "$PROOFS"
+  fi
+}
 
 stamp() {
   local sha dir manifest
@@ -65,9 +78,13 @@ upgrade() {
 }
 
 wayback() {
-  local files=() f slug url saved=0
-  if [[ -n ${BEFORE:-} ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-    mapfile -t files < <(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'content/writing/*.md')
+  # The workflow waits 30 minutes before this, and a newer push cancels a run that's still
+  # waiting. A cancelled run never moves the marker, so the next run's diff still covers its posts:
+  # a burst of quick edits is archived once, at its final state.
+  local marker="$PROOFS/wayback-last-commit" last="" files=() f slug url code saved=0
+  [[ -s $marker ]] && last=$(<"$marker")
+  if [[ ${ALL:-} != 1 && -n $last ]] && git cat-file -e "$last^{commit}" 2>/dev/null; then
+    mapfile -t files < <(git diff --name-only --diff-filter=AM "$last" HEAD -- 'content/writing/*.md')
   else
     mapfile -t files < <(git ls-files 'content/writing/*.md')
   fi
@@ -77,13 +94,14 @@ wayback() {
     slug=$(sed -n 's/^slug:[[:space:]]*//p' "$f" | head -1 | tr -d "\"'")
     urls+=("$SITE/writing/${slug:-$(basename "$f" .md)}")
   done
-  if ((${#urls[@]} == 0)); then echo "No posts changed; nothing to archive."; return; fi
+  if ((${#urls[@]} == 0)); then
+    echo "No posts changed since ${last:0:12}; nothing to archive."
+    git rev-parse HEAD >"$marker"
+    return
+  fi
   urls+=("$SITE/writing/" "$SITE/")
 
-  # Cloudflare builds the same push; give it time, so the archive doesn't catch the old page.
-  sleep "${WAYBACK_DELAY:-300}"
   for url in "${urls[@]}"; do
-    local code
     if [[ -n ${ARCHIVE_KEYS:-} ]]; then # free archive.org account keys: far less likely to be refused
       code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Accept: application/json" \
         -H "Authorization: LOW $ARCHIVE_KEYS" -d "url=$url" https://web.archive.org/save || true)
@@ -95,6 +113,23 @@ wayback() {
     sleep 15
   done
   echo "Wayback: asked to save $saved of ${#urls[@]} pages."
+  # Only a complete pass moves the marker; otherwise the next publish retries these posts.
+  if ((saved == ${#urls[@]})); then git rev-parse HEAD >"$marker"; else return 1; fi
+}
+
+push() {
+  local msg=${1:?commit message} try
+  cd "$PROOFS"
+  git add -A
+  if git diff --cached --quiet; then echo "Nothing new on the proofs branch."; return; fi
+  git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+    commit -q -m "$msg"
+  # The stamp and wayback jobs both push here; if the other got in first, rebase onto it and retry.
+  for try in 1 2 3; do
+    git push -q origin HEAD:proofs && return
+    git pull -q --rebase origin proofs
+  done
+  echo "Could not push to the proofs branch." >&2; return 1
 }
 
 readme() {
@@ -118,6 +153,7 @@ EOF
 }
 
 case ${1:-} in
-  stamp | upgrade | wayback) "$1" ;;
-  *) echo "usage: timestamp.sh stamp|upgrade|wayback" >&2; exit 2 ;;
+  checkout | stamp | upgrade | wayback) "$1" ;;
+  push) push "${2:-}" ;;
+  *) echo "usage: timestamp.sh checkout|stamp|upgrade|wayback|push MSG" >&2; exit 2 ;;
 esac
