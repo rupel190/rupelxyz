@@ -1,12 +1,13 @@
 # Proves when each published version of the site existed: see .github/timestamp.sh.
-# Proofs are committed to the `proofs` branch; Wayback results show in the wayback job's log.
+# Proofs are committed to the `proofs` branch. Wayback results show in the wayback job's log; a
+# refused save shows as a warning on the run's page (Actions tab), not as a failure.
 name: timestamp
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 4 * * *" # daily: complete OpenTimestamps proofs once Bitcoin has confirmed them
+    - cron: "17 4 * * *" # daily: complete OpenTimestamps proofs, retry refused Wayback saves
   workflow_dispatch: # run by hand: stamps HEAD and archives every post right away
 
 permissions:
@@ -39,14 +40,13 @@ jobs:
           .github/timestamp.sh push "proofs: ${{ github.event_name }} ${GITHUB_SHA::12}"
 
   wayback:
-    needs: stamp
-    if: github.event_name != 'schedule'
+    needs: stamp # on the daily run too: it retries pages a refused pass left behind
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
       group: wayback # a newer publish cancels one still waiting: quick edits get archived once
       cancel-in-progress: true
-    continue-on-error: true # an overloaded archive must never mark the proofs as failed
+    continue-on-error: true # a refused save is only a warning; this covers anything unexpected
     steps:
       - name: Wait 30 minutes, for quick follow-up edits and Cloudflare's deploy
         if: github.event_name == 'push'

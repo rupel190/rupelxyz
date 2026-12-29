@@ -113,8 +113,13 @@ wayback() {
     sleep 15
   done
   echo "Wayback: asked to save $saved of ${#urls[@]} pages."
-  # Only a complete pass moves the marker; otherwise the next publish retries these posts.
-  if ((saved == ${#urls[@]})); then git rev-parse HEAD >"$marker"; else return 1; fi
+  # Only a complete pass moves the marker; otherwise the next run (a publish, or the daily one)
+  # retries these posts. A refusal is a warning, not a failure: the proofs are what count.
+  if ((saved == ${#urls[@]})); then
+    git rev-parse HEAD >"$marker"
+  else
+    echo "::warning title=Wayback Machine::Saved $saved of ${#urls[@]} pages; the rest are retried on the next run."
+  fi
 }
 
 push() {
