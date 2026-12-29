@@ -8,6 +8,7 @@ tsconfig.json
 types.d.ts
 wrangler.jsonc
 .nvmrc
+.github
 .assetsignore
 .gitignore
 # Never serve version control or local agent settings (rupel.xyz/.git/ was public until 2026-10-17).

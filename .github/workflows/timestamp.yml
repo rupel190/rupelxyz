@@ -1,0 +1,64 @@
+# Proves when each published version of the site existed: see .github/timestamp.sh.
+# Proofs are committed to the `proofs` branch; Wayback results only show in this run's log.
+name: timestamp
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *" # daily: complete OpenTimestamps proofs once Bitcoin has confirmed them
+  workflow_dispatch: # run by hand: stamps HEAD and archives every post (the first-run backfill)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: timestamp # one run at a time, so two pushes never race on the proofs branch
+  cancel-in-progress: false
+
+jobs:
+  timestamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out the proofs branch
+        run: |
+          if git ls-remote --exit-code --heads origin proofs >/dev/null; then
+            git fetch origin proofs:proofs
+            git worktree add proofs proofs
+          else
+            git worktree add --orphan -b proofs proofs
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install opentimestamps-client
+
+      - name: Stamp this commit
+        if: github.event_name != 'schedule'
+        run: .github/timestamp.sh stamp
+
+      - name: Complete pending Bitcoin proofs
+        run: .github/timestamp.sh upgrade
+
+      - name: Commit the proofs
+        working-directory: proofs
+        run: |
+          git add -A
+          git diff --cached --quiet && { echo "No new proofs."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "proofs: ${{ github.event_name }} ${GITHUB_SHA::12}"
+          git push origin proofs
+
+      - name: Ask the Wayback Machine to archive changed posts
+        if: github.event_name != 'schedule'
+        continue-on-error: true # an overloaded archive must never fail the proofs above
+        env:
+          BEFORE: ${{ github.event.before }}
+          ARCHIVE_KEYS: ${{ secrets.ARCHIVE_ORG_KEYS }} # optional, "access:secret" from archive.org/account/s3.php
+        run: .github/timestamp.sh wayback
