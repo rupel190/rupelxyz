@@ -101,6 +101,8 @@ body::before {
 .chart figcaption { margin-top: 12px; color: var(--muted); font-style: italic; font-size: 0.92rem; }
 
 .prose .footnotes { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 3em; padding-top: 1em; }
+.prose .credits { margin-top: 2.5em; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+.prose .credits a { color: inherit; border-bottom: 1px solid var(--line); }
 
 .post-foot { display: flex; justify-content: space-between; margin-top: 64px; font-family: 'DM Mono', monospace; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; }
 .post-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }

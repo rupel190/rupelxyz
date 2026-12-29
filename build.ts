@@ -187,8 +187,18 @@ const resolveEmbeds = (text: string, file: string) =>
     return `<img src="/writing/media/${encodeURI(served)}" alt="${esc(alt)}"${width ? ` width="${width}"` : ""} loading="lazy">`;
   });
 
+// --- "Images: …" credits → small print at the very end of a post ---
+// A paragraph that starts with "Image:" or "Images:" credits the photos: press photos expect it,
+// and Creative Commons licences require it. It has to be visible to count, so it isn't hidden —
+// it's moved below the footnotes and set small and muted (.credits in blog.css), out of the text's way.
+const CREDITS = /<p>(Images?:[\s\S]*?)<\/p>\n?/;
+const moveCredits = (html: string) => {
+  const m = html.match(CREDITS);
+  return m ? `${html.replace(CREDITS, "")}<p class="credits">${m[1]}</p>\n` : html;
+};
+
 const posts: Post[] = loaded.map((p) => {
-  const html = md.render(resolveWikilinks(resolveEmbeds(p.content, p.file))); // fills firstImage
+  const html = moveCredits(md.render(resolveWikilinks(resolveEmbeds(p.content, p.file)))); // fills firstImage
   return {
     slug: p.slug,
     title: String(p.data.title || p.slug),
