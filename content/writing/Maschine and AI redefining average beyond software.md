@@ -1,5 +1,5 @@
 ---
-title: Pandora's Maschine and AI redefining average
+title: Pandora's Maschine+ and AI redefining average
 description: "There's a new baseline for products: Slop lowers the floor, open source raises the ceiling."
 categories:
   - "[[Posts]]"
